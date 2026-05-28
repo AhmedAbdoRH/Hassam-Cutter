@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Silence Remover - إزالة الصمت من الفيديوهات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'arabic': ['Cairo', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', Arial, sans-serif; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">
+                🎬 Video Silence Remover
+            </h1>
+            <h2 class="text-2xl text-gray-600 mb-2">
+                إزالة الصمت من الفيديوهات
+            </h2>
+            <p class="text-gray-500 max-w-2xl mx-auto">
+                أداة ذكية لإزالة الأجزاء الصامتة من الفيديوهات بجودة عالية وسرعة فائقة
+            </p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <!-- Upload Section -->
+                <div class="mb-8">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                        رفع فيديو للمعالجة
+                    </h3>
+                    
+                    <form id="uploadForm" enctype="multipart/form-data" class="space-y-6">
+                        <!-- File Upload Area -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors duration-300">
+                            <div class="space-y-4">
+                                <div class="text-6xl text-gray-400">📁</div>
+                                <div>
+                                    <label for="videoFile" class="cursor-pointer">
+                                        <span class="text-lg font-medium text-gray-700">اختر ملف فيديو</span>
+                                        <input type="file" id="videoFile" name="file" accept="video/*" class="hidden" required>
+                                    </label>
+                                    <p class="text-sm text-gray-500 mt-2">
+                                        MP4, AVI, MOV, MKV, WMV, FLV, WebM
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selected File Info -->
+                        <div id="fileInfo" class="hidden bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="text-2xl">🎥</div>
+                                <div>
+                                    <p class="font-medium text-blue-800" id="fileName"></p>
+                                    <p class="text-sm text-blue-600" id="fileSize"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Process Button -->
+                        <div class="text-center">
+                            <button type="submit" id="processBtn" 
+                                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <span id="btnText">معالجة الفيديو</span>
+                                <span id="btnLoading" class="hidden">جاري المعالجة...</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Results Section -->
+                <div id="results" class="hidden">
+                    <div class="border-t pt-8">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                            نتائج المعالجة
+                        </h3>
+                        
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
+                            <div class="text-4xl mb-4">✅</div>
+                            <h4 class="text-xl font-semibold text-green-800 mb-2">
+                                تمت المعالجة بنجاح!
+                            </h4>
+                            <p class="text-green-600 mb-4" id="resultMessage"></p>
+                            
+                            <div class="space-y-3">
+                                <div id="autoDownloadMessage" class="hidden bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                                    <div class="flex items-center justify-center space-x-2">
+                                        <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                                        <span class="text-blue-700 font-medium">جاري تحميل الملف تلقائياً...</span>
+                                    </div>
+                                </div>
+                                
+                                <button id="downloadBtn" 
+                                        class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-300">
+                                    📥 تحميل الفيديو المعالج مرة أخرى
+                                </button>
+                                <p class="text-sm text-gray-500">
+                                    سيتم تحميل الملف تلقائياً خلال ثانية واحدة
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Section -->
+                <div id="error" class="hidden">
+                    <div class="border-t pt-8">
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                            <div class="text-4xl mb-4">❌</div>
+                            <h4 class="text-xl font-semibold text-red-800 mb-2">
+                                حدث خطأ!
+                            </h4>
+                            <p class="text-red-600" id="errorMessage"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="mt-12 grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-3xl mb-3">⚡</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">معالجة سريعة</h4>
+                    <p class="text-sm text-gray-600">معالجة ذكية وسريعة للفيديوهات</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-3xl mb-3">🎯</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">دقة عالية</h4>
+                    <p class="text-sm text-gray-600">كشف دقيق للأجزاء الصامتة</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-3xl mb-3">🔧</div>
+                    <h4 class="font-semibold text-gray-800 mb-2">سهولة الاستخدام</h4>
+                    <p class="text-sm text-gray-600">واجهة بسيطة وسهلة</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-12 text-gray-500">
+            <p>Video Silence Remover - إزالة الصمت من الفيديوهات</p>
+            <p class="text-sm">Powered by FastAPI & Tailwind CSS</p>
+        </div>
+    </div>
+
+    <script>
+        // File upload handling
+        const fileInput = document.getElementById('videoFile');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const uploadForm = document.getElementById('uploadForm');
+        const processBtn = document.getElementById('processBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoading = document.getElementById('btnLoading');
+        const results = document.getElementById('results');
+        const error = document.getElementById('error');
+        const resultMessage = document.getElementById('resultMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const autoDownloadMessage = document.getElementById('autoDownloadMessage');
+
+        let processedFileName = '';
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileInfo.classList.remove('hidden');
+                processBtn.disabled = false;
+            } else {
+                fileInfo.classList.add('hidden');
+                processBtn.disabled = true;
+            }
+            
+            // إخفاء رسائل النتائج عند اختيار ملف جديد
+            results.classList.add('hidden');
+            error.classList.add('hidden');
+            autoDownloadMessage.classList.add('hidden');
+        });
+
+        uploadForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showError('يرجى اختيار ملف فيديو أولاً');
+                return;
+            }
+
+            formData.append('file', file);
+
+            // Show loading state
+            processBtn.disabled = true;
+            btnText.classList.add('hidden');
+            btnLoading.classList.remove('hidden');
+            results.classList.add('hidden');
+            error.classList.add('hidden');
+
+            try {
+                const response = await fetch('/remove-silence', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    processedFileName = data.output_filename;
+                    resultMessage.textContent = data.message;
+                    results.classList.remove('hidden');
+                    
+                    // إظهار رسالة التحميل التلقائي
+                    autoDownloadMessage.classList.remove('hidden');
+                    
+                    // التحميل التلقائي بعد المعالجة
+                    setTimeout(() => {
+                        if (data.download_url) {
+                            window.open(data.download_url, '_blank');
+                            // إخفاء رسالة التحميل بعد بدء التحميل
+                            setTimeout(() => {
+                                autoDownloadMessage.classList.add('hidden');
+                            }, 2000);
+                        }
+                    }, 1000); // انتظار ثانية واحدة قبل التحميل
+                } else {
+                    showError(data.detail || 'حدث خطأ أثناء معالجة الفيديو');
+                }
+            } catch (err) {
+                showError('خطأ في الاتصال بالخادم');
+            } finally {
+                // Reset button state
+                processBtn.disabled = false;
+                btnText.classList.remove('hidden');
+                btnLoading.classList.add('hidden');
+            }
+        });
+
+        downloadBtn.addEventListener('click', function() {
+            if (processedFileName) {
+                window.open(`/download/${processedFileName}`, '_blank');
+            }
+        });
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            error.classList.remove('hidden');
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>

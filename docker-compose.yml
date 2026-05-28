@@ -1,0 +1,30 @@
+services:
+  video-silence-remover:
+    build: .
+    container_name: video-silence-remover
+    ports:
+      - "8000:8000"  # FastAPI
+      - "8501:8501"  # Streamlit
+    volumes:
+      - ./temp:/app/temp  # مشاركة مجلد الملفات المؤقتة
+      - ./logs:/app/logs  # مجلد السجلات
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MAX_FILE_SIZE=52428800  # 50MB
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - video-app-network
+
+networks:
+  video-app-network:
+    driver: bridge
+
+volumes:
+  temp_data:
+  logs_data:
